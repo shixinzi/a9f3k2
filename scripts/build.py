@@ -2,7 +2,8 @@
 """Build rule files from upstream domain lists.
 
 Reads names from categories.txt (one per line), expands `include:`
-recursively, and writes .list files into rules/.
+recursively, merges per-category overrides from custom/<name>.txt,
+and writes .list files into rules/.
 """
 
 import sys
@@ -14,6 +15,7 @@ from pathlib import Path
 RAW_BASE = "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/"
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "rules"
+CUSTOM_DIR = ROOT / "custom"
 CATEGORIES_FILE = ROOT / "categories.txt"
 
 _cache: dict[str, str] = {}
@@ -30,6 +32,25 @@ def fetch(name: str) -> str:
     return text
 
 
+def parse_line(line: str) -> tuple[str, str] | None:
+    """Parse one line into (rule_type, value), or None to skip it."""
+    line = line.strip()
+    if not line or line.startswith("#"):
+        return None
+
+    # Attributes after the value (e.g. "@cn", "@telemetry") are dropped.
+    value = line.split()[0]
+
+    if line.startswith("full:"):
+        return ("DOMAIN", value[len("full:"):])
+    if line.startswith("keyword:"):
+        return ("DOMAIN-KEYWORD", value[len("keyword:"):])
+    if line.startswith(("regexp:", "ip:", "domain:")):
+        # Not representable as a plain Surge domain rule; skip.
+        return None
+    return ("DOMAIN-SUFFIX", value)
+
+
 def expand(name: str, seen: set[str], out: list[tuple[str, str]], depth: int = 0) -> None:
     """Recursively expand an upstream list into (type, value) pairs."""
     if name in seen or depth > 10:
@@ -38,25 +59,33 @@ def expand(name: str, seen: set[str], out: list[tuple[str, str]], depth: int = 0
 
     for raw_line in fetch(name).splitlines():
         line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-
         if line.startswith("include:"):
             expand(line[len("include:"):].strip(), seen, out, depth + 1)
             continue
+        parsed = parse_line(line)
+        if parsed:
+            out.append(parsed)
 
-        # Attributes after the value (e.g. "@cn", "@telemetry") are dropped.
-        value = line.split()[0]
 
-        if line.startswith("full:"):
-            out.append(("DOMAIN", value[len("full:"):]))
-        elif line.startswith("keyword:"):
-            out.append(("DOMAIN-KEYWORD", value[len("keyword:"):]))
-        elif line.startswith(("regexp:", "ip:", "domain:")):
-            # Not representable as a plain Surge domain rule; skip.
-            continue
-        else:
-            out.append(("DOMAIN-SUFFIX", value))
+def load_custom(category: str) -> list[tuple[str, str]]:
+    """Read local overrides from custom/<category>.txt, if present.
+
+    Accepted syntax (same as upstream):
+      example.com            -> DOMAIN-SUFFIX,example.com
+      full:api.example.com   -> DOMAIN,api.example.com
+      keyword:foo            -> DOMAIN-KEYWORD,foo
+      # comment              -> ignored
+    """
+    path = CUSTOM_DIR / f"{category}.txt"
+    if not path.exists():
+        return []
+
+    rules: list[tuple[str, str]] = []
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        parsed = parse_line(raw_line)
+        if parsed:
+            rules.append(parsed)
+    return rules
 
 
 def render(category: str, rules: list[tuple[str, str]]) -> str:
@@ -73,10 +102,6 @@ def render(category: str, rules: list[tuple[str, str]]) -> str:
     # DOMAIN before DOMAIN-SUFFIX before DOMAIN-KEYWORD, then alphabetical.
     order = {"DOMAIN": 0, "DOMAIN-SUFFIX": 1, "DOMAIN-KEYWORD": 2}
     ordered.sort(key=lambda r: (order.get(r[0], 9), r[1]))
-
-    counts: dict[str, int] = {}
-    for rule_type, _ in ordered:
-        counts[rule_type] = counts.get(rule_type, 0) + 1
 
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     lines = [
@@ -103,15 +128,18 @@ def main() -> int:
     ]
 
     OUT_DIR.mkdir(exist_ok=True)
+    CUSTOM_DIR.mkdir(exist_ok=True)
     failed = []
 
     for category in categories:
         try:
-            rules: list[tuple[str, str]] = []
-            expand(category, set(), rules)
-            content = render(category, rules)
+            upstream: list[tuple[str, str]] = []
+            expand(category, set(), upstream)
+            custom = load_custom(category)
+            content = render(category, upstream + custom)
             (OUT_DIR / f"{category}.list").write_text(content, encoding="utf-8")
-            print(f"ok   {category}: {len(rules)} rules")
+            total = content.count("\n") - 5  # header lines + blank
+            print(f"ok   {category}: upstream={len(upstream)} custom={len(custom)}")
         except Exception as exc:  # noqa: BLE001
             failed.append((category, exc))
             print(f"fail {category}: {exc}", file=sys.stderr)

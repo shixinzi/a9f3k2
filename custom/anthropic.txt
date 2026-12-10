@@ -1,0 +1,8 @@
+# 自定义追加：anthropic
+#
+# 这里的域名会与上游 v2fly/domain-list-community 的 anthropic 合并后生成。
+# 每行一个，格式：
+#   example.com             -> DOMAIN-SUFFIX,example.com
+#   full:api.example.com    -> DOMAIN,api.example.com
+#   keyword:foo             -> DOMAIN-KEYWORD,foo
+#   # 注释                   -> 忽略

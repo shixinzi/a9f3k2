@@ -1,0 +1,10 @@
+# 自定义追加：google-gemini
+#
+# 这里的域名会与上游 v2fly/domain-list-community 的 google-gemini 合并后生成。
+# 每行一个，格式：
+#   example.com             -> DOMAIN-SUFFIX,example.com
+#   full:api.example.com    -> DOMAIN,api.example.com
+#   keyword:foo             -> DOMAIN-KEYWORD,foo
+#   # 注释                   -> 忽略
+#
+# 用途：上游没收录、但实际需要走 Gemini 策略的域名，加在下面。
