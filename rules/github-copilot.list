@@ -1,0 +1,11 @@
+# NAME: github-copilot
+# UPDATED: 2026-12-10 08:13:39 UTC
+# TOTAL: 7
+
+DOMAIN,copilot-proxy.githubusercontent.com
+DOMAIN,copilot-telemetry-service.githubusercontent.com
+DOMAIN,copilot-telemetry.githubusercontent.com
+DOMAIN,copilot-workspace.githubnext.com
+DOMAIN,copilotprodattachments.blob.core.windows.net
+DOMAIN,production-copilot-host-westus.webpubsub.azure.com
+DOMAIN-SUFFIX,githubcopilot.com
