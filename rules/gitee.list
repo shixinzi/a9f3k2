@@ -1,7 +1,8 @@
 # NAME: gitee
-# UPDATED: 2026-12-16 09:40:36 UTC
-# TOTAL: 3
+# UPDATED: 2026-12-17 01:59:53 UTC
+# TOTAL: 4
 
 DOMAIN-SUFFIX,gitee.com
 DOMAIN-SUFFIX,gitee.io
 DOMAIN-SUFFIX,giteeusercontent.com
+DOMAIN-SUFFIX,moark.com
