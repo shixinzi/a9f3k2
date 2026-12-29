@@ -1,6 +1,6 @@
 # NAME: google-gemini
-# UPDATED: 2026-12-28 01:52:25 UTC
-# TOTAL: 61
+# UPDATED: 2026-12-29 04:05:19 UTC
+# TOTAL: 63
 
 DOMAIN,aicode.clients.google.com
 DOMAIN,aicode.clients6.google.com
@@ -31,6 +31,7 @@ DOMAIN,notebooklm-pa.googleapis.com
 DOMAIN,notebooklm.googleapis.com
 DOMAIN,proactivebackend-pa.googleapis.com
 DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,stitch.googleapis.com
 DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com
 DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com
 DOMAIN-SUFFIX,ai.dev
@@ -62,4 +63,5 @@ DOMAIN-SUFFIX,notebooklm.google
 DOMAIN-SUFFIX,notebooklm.google.com
 DOMAIN-SUFFIX,opal.google
 DOMAIN-SUFFIX,opal.google.com
+DOMAIN-SUFFIX,stitch.google.com
 DOMAIN-SUFFIX,stitch.withgoogle.com
